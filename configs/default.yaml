@@ -1,0 +1,75 @@
+project:
+  name: "robust-timeseries-financial-prediction"
+  seed: 42
+
+data:
+  train_path: "data/raw/train.csv"
+  test_path: "data/raw/test.csv"
+  processed_dir: "data/processed"
+  id_col: "Id"
+  date_col: "date_id"
+  time_col: "time_id"
+  symbol_col: "symbol_id"
+  target_col: "y"
+  n_raw_features: 26
+  downcast_dtypes: true
+
+features:
+  lag_features_count: 8         # f0..f7
+  lag_offsets: [1, 2, 3, 5]     # 8 * 4 = 32 lag features
+  rolling_features_count: 6     # f0..f5
+  rolling_windows: [3, 7, 14, 28] # 6 * 4 * 2 = 48 mean/std features
+  zscore_features_count: 4      # f0..f3 -> 4 features
+  zscore_window: 7
+  zscore_clip: 10.0
+  skew_features_count: 3        # f0..f2 -> 3 features
+  skew_window: 14
+  vol_proxy_window: 7           # 1 feature (f0 rolling std shifted)
+  include_interaction: true     # 1 feature (f0 * f1)
+  include_temporal_rank: true   # 1 feature (normalized timeline position)
+
+validation:
+  n_splits: 4
+  purge_days: 2
+  embargo_pct: 0.01
+  val_days: 41                  # Matches Fold 1-4 (83-123, 124-164, 165-205, 206-246)
+
+models:
+  ridge:
+    alpha: 10.0
+  lightgbm:
+    objective: "huber"
+    learning_rate: 0.05
+    num_leaves: 31
+    n_estimators: 2000
+    min_child_samples: 20
+    early_stopping_rounds: 200
+    min_delta: 1.0e-7
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+  xgboost:
+    tree_method: "hist"
+    learning_rate: 0.05
+    max_depth: 6
+    n_estimators: 2000
+    min_child_weight: 20
+    early_stopping_rounds: 200
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+
+explainability:
+  shap_sample_size: 3000
+  top_k_features: 20
+
+trading:
+  transaction_cost_bps: 10.0    # 0.0010
+  slippage_bps: 5.0             # 0.0005
+  trading_days_per_year: 252
+
+output:
+  reports_dir: "reports"
+  figures_dir: "reports/figures"

@@ -1,0 +1,75 @@
+project:
+  name: "robust-timeseries-financial-prediction-demo"
+  seed: 42
+
+data:
+  train_path: "data/synthetic/train_demo.csv"
+  test_path: "data/synthetic/test_demo.csv"
+  processed_dir: "data/processed"
+  id_col: "Id"
+  date_col: "date_id"
+  time_col: "time_id"
+  symbol_col: "symbol_id"
+  target_col: "y"
+  n_raw_features: 26
+  downcast_dtypes: true
+
+features:
+  lag_features_count: 8
+  lag_offsets: [1, 2, 3, 5]
+  rolling_features_count: 6
+  rolling_windows: [3, 7, 14, 28]
+  zscore_features_count: 4
+  zscore_window: 7
+  zscore_clip: 10.0
+  skew_features_count: 3
+  skew_window: 14
+  vol_proxy_window: 7
+  include_interaction: true
+  include_temporal_rank: true
+
+validation:
+  n_splits: 4
+  purge_days: 2
+  embargo_pct: 0.01
+  val_days: null                # Auto-sized proportionally to synthetic date count
+
+models:
+  ridge:
+    alpha: 10.0
+  lightgbm:
+    objective: "huber"
+    learning_rate: 0.05
+    num_leaves: 31
+    n_estimators: 300
+    min_child_samples: 20
+    early_stopping_rounds: 50
+    min_delta: 1.0e-7
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+  xgboost:
+    tree_method: "hist"
+    learning_rate: 0.05
+    max_depth: 5
+    n_estimators: 300
+    min_child_weight: 20
+    early_stopping_rounds: 50
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    n_jobs: -1
+
+explainability:
+  shap_sample_size: 1000
+  top_k_features: 20
+
+trading:
+  transaction_cost_bps: 10.0
+  slippage_bps: 5.0
+  trading_days_per_year: 252
+
+output:
+  reports_dir: "reports"
+  figures_dir: "reports/figures"
