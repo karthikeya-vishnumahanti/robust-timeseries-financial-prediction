@@ -4,12 +4,6 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **EC 399 Mini Project II** — Department of Electronics and Communication Engineering, **National Institute of Technology Andhra Pradesh (NIT-AP)**  
-> **Team (Batch 32):** Jahnavi V (`623185`), Srikar T (`623180`), Abhishek P (`623156` / `623157`)  
-> **Supervisor:** Mr. Jayanta Kumar Kar
-
----
-
 ## Overview
 
 Predicting short-horizon financial returns from anonymized market microstructure data is characterized by **near-white-noise signal-to-noise ratios**, **regime non-stationarity**, and severe risk of **look-ahead bias**.
